@@ -12,3 +12,6 @@ Instructions for building the libntirpc and nfs-ganesha packages for the CentOS 
 * [Community Build System](https://wiki.centos.org/HowTos/CommunityBuildSystem)
 * [Storage SIG landing page](https://wiki.centos.org/SpecialInterestGroup/Storage/Gluster)
 
+To build from the source tar file in the look-aside cache:
+
+`cbs build [--scratch] storage7-nfsganesha-2.8-el7 ssh://git.centos.org/rpms/libnfs-ganesha#$gitcommit`
