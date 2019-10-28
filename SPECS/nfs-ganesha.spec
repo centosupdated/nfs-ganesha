@@ -92,7 +92,7 @@ Requires: openSUSE-release
 %bcond_without gui_utils
 %global use_gui_utils %{on_off_switch gui_utils}
 
-%bcond_with system_ntirpc
+%bcond_without system_ntirpc
 %global use_system_ntirpc %{on_off_switch system_ntirpc}
 
 %bcond_without man_page
@@ -126,18 +126,17 @@ Requires: openSUSE-release
 %endif
 
 %global dev_version %{lua: s = string.gsub('@GANESHA_EXTRA_VERSION@', '^%-', ''); s2 = string.gsub(s, '%-', '.'); print((s2 ~= nil and s2 ~= '') and s2 or "0.1") }
-%global	dev rc2
-%global	dash_dev_version 3.0-rc2
+#%%global	dev rc1
+#%%global	dash_dev_version 2.8-rc1
 
 Name:		nfs-ganesha
-Version:	3.0.0
-Release:	0.1%{?dev:%{dev}}%{?dist}
+Version:	2.8.2
+Release:	3%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
-Source0:	https://github.com/%{name}/%{name}/archive/v%{version}/%{name}-%{dash_dev_version}.tar.gz
-Source1:	libntirpc.tgz
+Source0:	https://github.com/%{name}/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 
 BuildRequires:	cmake
 BuildRequires:	bison
@@ -167,11 +166,11 @@ BuildRequires:	libuuid-devel
 BuildRequires: libwbclient-devel
 %endif
 BuildRequires:	gcc-c++
-#%%if ( %{with_system_ntirpc} )
-#BuildRequires:	libntirpc-devel >= 1.8.0
-#%%else
-Requires: libntirpc = 3.0
-#%%endif
+%if ( %{with_system_ntirpc} )
+BuildRequires:	libntirpc-devel >= 1.8.0
+%else
+Requires: libntirpc = @NTIRPC_VERSION_EMBED@
+%endif
 %if 0%{?rhel} && 0%{?rhel} <= 7
 # this should effectively be a no-op, as all Red Hat Enterprise Linux installs should have it
 # with selinux.
@@ -272,15 +271,15 @@ be used with NFS-Ganesha to support PROXY based filesystems
 Summary: The NFS-GANESHA util scripts
 %if ( 0%{?suse_version} )
 Requires:	dbus-1-python, python-gobject2 python-pyparsing
-Requires:	gpfs.nfs-ganesha = %{version}-%{release}, python
+Requires:	python
 %else
 %if ( 0%{?fedora} >= 28 || 0%{?rhel} >= 8 )
 Requires:	python3-dbus, python3-gobject, python3-pyparsing
-Requires:	gpfs.nfs-ganesha = %{version}-%{release}, python3
+Requires:	python3
 BuildRequires:	python3-devel
 %else
 Requires:	dbus-python, pygobject2, pyparsing
-Requires:	gpfs.nfs-ganesha = %{version}-%{release}, python
+Requires:	python
 BuildRequires:	python-devel
 %endif
 %endif
@@ -464,7 +463,7 @@ fi
 %package -n libntirpc
 Summary:	New Transport Independent RPC Library
 License:	BSD
-Version:	3.0
+Version:	@NTIRPC_VERSION_EMBED@
 Url:		https://github.com/nfs-ganesha/ntirpc
 
 # libtirpc has /etc/netconfig, most machines probably have it anyway
@@ -486,9 +485,9 @@ the following features not found in libtirpc:
 
 %package -n libntirpc-devel
 Summary:	Development headers for libntirpc
-Requires:	libntirpc = 3.0
+Requires:	libntirpc = @NTIRPC_VERSION_EMBED@
 License:	BSD
-Version:	3.0
+Version:	@NTIRPC_VERSION_EMBED@
 Url:		https://github.com/nfs-ganesha/ntirpc
 
 %description -n libntirpc-devel
@@ -496,8 +495,7 @@ Development headers and auxiliary files for developing with %{name}.
 %endif
 
 %prep
-%setup -q -n %{name}-%{dash_dev_version}
-cd %{name}-%{dash_dev_version}/src && tar xpf ${source1}
+%setup -q -n %{name}-%{version}
 
 %build
 cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
@@ -873,6 +871,9 @@ exit 0
 %endif
 
 %changelog
+* Mon Oct 28 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-3
+- nfs-ganesha 2.8.2, -utils gpfs.nfs-ganesha -> nfs-ganesha-gpfs
+
 * Tue Oct 8 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-2
 - nfs-ganesha 2.8.2, enable FSAL_MEM
 
