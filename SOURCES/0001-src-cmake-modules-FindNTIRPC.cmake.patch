@@ -1,0 +1,19 @@
+--- nfs-ganesha-3.0-rc5/src/cmake/modules/FindNTIRPC.cmake.orig	2019-11-04 11:24:09.034634008 -0500
++++ nfs-ganesha-3.0-rc5/src/cmake/modules/FindNTIRPC.cmake	2019-11-04 11:24:52.407505064 -0500
+@@ -62,14 +62,14 @@
+ 	string(REGEX REPLACE ".*#[ \t]*define[ \t]*NTIRPC_VERSION[ \t]*\"([^\n]*)\".*" "\\1" match "${header}")
+ 	set(NTIRPC_VERSION "${match}")
+ else()
+-	set(NTIRPC_VERSION "0.0.0")
++	set(NTIRPC_VERSION "3.0.0")
+ endif()
+ 
+ # handle the QUIETLY and REQUIRED arguments and set PRELUDE_FOUND to TRUE if
+ # all listed variables are TRUE
+ include(FindPackageHandleStandardArgs)
+ FIND_PACKAGE_HANDLE_STANDARD_ARGS(NTIRPC
+-	REQUIRED_VARS NTIRPC_INCLUDE_DIR NTIRPC_LIBRARY NTIRPC_LTTNG
++	REQUIRED_VARS NTIRPC_INCLUDE_DIR NTIRPC_LIBRARY
+ 	VERSION_VAR NTIRPC_VERSION)
+ # VERSION FPHSA options not handled by CMake version < 2.8.2)
+ #                                  VERSION_VAR)

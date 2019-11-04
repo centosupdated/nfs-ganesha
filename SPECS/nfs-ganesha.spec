@@ -63,7 +63,7 @@ Requires: openSUSE-release
 %global use_fsal_ceph %{on_off_switch ceph}
 
 %ifnarch i686 armv7hl
-%bcond_without rgw
+%bcond_with rgw
 %else
 %bcond_with rgw
 %endif
@@ -92,8 +92,12 @@ Requires: openSUSE-release
 %bcond_without gui_utils
 %global use_gui_utils %{on_off_switch gui_utils}
 
-%bcond_with system_ntirpc
+%bcond_without system_ntirpc
 %global use_system_ntirpc %{on_off_switch system_ntirpc}
+
+%if ( %{?use_system_ntirpc} )
+%global system_ntirpc_prefix -DNTIRPC_PREFIX=/usr/include/ntirpc
+%endif
 
 %bcond_without man_page
 %global use_man_page %{on_off_switch man_page}
@@ -126,18 +130,19 @@ Requires: openSUSE-release
 %endif
 
 %global dev_version %{lua: s = string.gsub('@GANESHA_EXTRA_VERSION@', '^%-', ''); s2 = string.gsub(s, '%-', '.'); print((s2 ~= nil and s2 ~= '') and s2 or "0.1") }
-%global	dev rc2
-%global	dash_dev_version 3.0-rc2
+%global	dev rc5
+%global dash_dev_version 3.0-rc5
 
 Name:		nfs-ganesha
-Version:	3.0.0
+Version:	3.0
 Release:	0.1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
-Source0:	https://github.com/%{name}/%{name}/archive/v%{version}/%{name}-%{dash_dev_version}.tar.gz
-Source1:	libntirpc.tgz
+Source0:	https://github.com/%{name}/%{name}/archive/V%{dash_dev_version}/%{name}-%{dash_dev_version}.tar.gz
+Patch1:		0001-src-cmake-modules-FindNTIRPC.cmake.patch
+Patch2:		0002-src-CMakeLists.txt.patch 
 
 BuildRequires:	cmake
 BuildRequires:	bison
@@ -145,6 +150,9 @@ BuildRequires:	flex
 BuildRequires:	pkgconfig
 BuildRequires:	userspace-rcu-devel
 BuildRequires:	krb5-devel
+%if %{with rados_recov} || %{with rados_urls}
+BuildRequires: librados-devel >= 0.61
+%endif
 %if ( 0%{?suse_version} >= 1330 )
 BuildRequires:  libnsl-devel
 %else
@@ -167,11 +175,11 @@ BuildRequires:	libuuid-devel
 BuildRequires: libwbclient-devel
 %endif
 BuildRequires:	gcc-c++
-#%%if ( %{with_system_ntirpc} )
-#BuildRequires:	libntirpc-devel >= 1.8.0
-#%%else
-Requires: libntirpc = 3.0
-#%%endif
+%if ( %{with_system_ntirpc} )
+BuildRequires:	libntirpc-devel >= 3.0
+%else
+Requires: libntirpc = @NTIRPC_VERSION_EMBED@
+%endif
 %if 0%{?rhel} && 0%{?rhel} <= 7
 # this should effectively be a no-op, as all Red Hat Enterprise Linux installs should have it
 # with selinux.
@@ -219,10 +227,14 @@ Requires(postun): systemd
 BuildRequires:	initscripts
 %endif
 %if %{with man_page}
-%if ( 0%{?fedora} >= 28 || 0%{?rhel} >= 8 )
-BuildRequires: python3-sphinx
-%else
+%if ( 0%{?rhel} && 0%{?rhel} < 8 )
 BuildRequires: python-sphinx
+%else
+%if ( 0%{?suse_version} )
+BuildRequires: python3-Sphinx
+%else
+BuildRequires: python3-sphinx
+%endif
 %endif
 %endif
 Requires(post): psmisc
@@ -270,27 +282,28 @@ be used with NFS-Ganesha to support PROXY based filesystems
 %if %{with utils}
 %package utils
 Summary: The NFS-GANESHA util scripts
-%if ( 0%{?suse_version} )
-Requires:	dbus-1-python, python-gobject2 python-pyparsing
-Requires:	gpfs.nfs-ganesha = %{version}-%{release}, python
-%else
-%if ( 0%{?fedora} >= 28 || 0%{?rhel} >= 8 )
-Requires:	python3-dbus, python3-gobject, python3-pyparsing
-Requires:	gpfs.nfs-ganesha = %{version}-%{release}, python3
-BuildRequires:	python3-devel
-%else
+%if ( 0%{?rhel} && 0%{?rhel} < 8 )
 Requires:	dbus-python, pygobject2, pyparsing
-Requires:	gpfs.nfs-ganesha = %{version}-%{release}, python
 BuildRequires:	python-devel
+%else
+Requires:	python3-gobject, python3-pyparsing
+BuildRequires:	python3-devel
 %endif
+%if ( 0%{?suse_version} )
+Requires:	dbus-1-python
+%else
+Requires:	python3-dbus
 %endif
+
 %if %{with gui_utils}
 %if ( 0%{?suse_version} )
-BuildRequires:	python-qt4-devel
-Requires:	python-qt4
+BuildRequires:	python-qt5-devel
+%else
+%if ( 0%{?fedora} >= 31 || 0%{?rhel} >= 8 )
+BuildRequires:	PyQt5-devel
 %else
 BuildRequires:	PyQt4-devel
-Requires:	PyQt4
+%endif
 %endif
 %endif
 
@@ -313,12 +326,24 @@ to the ganesha.nfsd server, it makes it possible to trace using LTTng.
 %if %{with rados_recov}
 %package rados-grace
 Summary: The NFS-GANESHA command for managing the RADOS grace database
-BuildRequires: librados-devel >= 14.0.0
 Requires: nfs-ganesha = %{version}-%{release}
 
 %description rados-grace
 This package contains the ganesha-rados-grace tool for interacting with the
-database used by the rados_cluster recovery backend.
+database used by the rados_cluster recovery backend and the
+libganesha_rados_grace shared library for using RADOS storage for
+recovery state.
+%endif
+
+%if %{with rados_urls}
+%package rados-urls
+Summary: The NFS-GANESHA library for use with RADOS URLs
+Group: Applications/System
+Requires: nfs-ganesha = %{version}-%{release}
+
+%description rados-urls
+This package contains the libganesha_rados_urls library used for
+handling RADOS URL configurations.
 %endif
 
 # Option packages start here. use "rpmbuild --with gpfs" (or equivalent)
@@ -362,7 +387,7 @@ be used with NFS-Ganesha to support GPFS backend
 %package ceph
 Summary: The NFS-GANESHA CephFS FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
-BuildRequires:	libcephfs2-devel >= 14.0.0
+BuildRequires:	libcephfs2-devel >= 12.2.0
 
 %description ceph
 This package contains a FSAL shared object to
@@ -374,7 +399,7 @@ be used with NFS-Ganesha to support CephFS
 %package rgw
 Summary: The NFS-GANESHA Ceph RGW FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
-BuildRequires:	librgw2-devel >= 14.0.0
+BuildRequires:	librgw2-devel >= 12.2.0
 
 %description rgw
 This package contains a FSAL shared object to
@@ -423,7 +448,7 @@ be used with NFS-Ganesha to support PANFS
 %package gluster
 Summary: The NFS-GANESHA GLUSTER FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
-BuildRequires:	glusterfs-api-devel >= 6.0
+BuildRequires:	glusterfs-api-devel >= 7.0
 BuildRequires:	libattr-devel, libacl-devel
 
 %description gluster
@@ -464,7 +489,7 @@ fi
 %package -n libntirpc
 Summary:	New Transport Independent RPC Library
 License:	BSD
-Version:	3.0
+Version:	@NTIRPC_VERSION_EMBED@
 Url:		https://github.com/nfs-ganesha/ntirpc
 
 # libtirpc has /etc/netconfig, most machines probably have it anyway
@@ -486,9 +511,9 @@ the following features not found in libtirpc:
 
 %package -n libntirpc-devel
 Summary:	Development headers for libntirpc
-Requires:	libntirpc = 3.0
+Requires:	libntirpc = @NTIRPC_VERSION_EMBED@
 License:	BSD
-Version:	3.0
+Version:	@NTIRPC_VERSION_EMBED@
 Url:		https://github.com/nfs-ganesha/ntirpc
 
 %description -n libntirpc-devel
@@ -497,7 +522,8 @@ Development headers and auxiliary files for developing with %{name}.
 
 %prep
 %setup -q -n %{name}-%{dash_dev_version}
-cd %{name}-%{dash_dev_version}/src && tar xpf ${source1}
+%patch1 -p1
+%patch2 -p1
 
 %build
 cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
@@ -527,6 +553,9 @@ cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DRPCBIND=%{use_rpcbind}			\
 	-D_MSPAC_SUPPORT=%{use_mspac_support}		\
 	-DSANITIZE_ADDRESS=%{use_sanitize_address}	\
+%if ( %{?use_system_ntirpc} )
+	%{system_ntirpc_prefix}				\
+%endif
 %if %{with jemalloc}
 	-DALLOCATOR=jemalloc
 %endif
@@ -566,10 +595,6 @@ install -m 644 scripts/systemd/nfs-ganesha.service.el7	%{buildroot}%{_unitdir}/n
 install -m 644 scripts/systemd/nfs-ganesha-lock.service.el7	%{buildroot}%{_unitdir}/nfs-ganesha-lock.service
 install -m 644 scripts/systemd/nfs-ganesha-config.service	%{buildroot}%{_unitdir}/nfs-ganesha-config.service
 install -m 644 scripts/systemd/sysconfig/nfs-ganesha	%{buildroot}%{_sysconfdir}/sysconfig/ganesha
-%if 0%{?_tmpfilesdir:1}
-mkdir -p %{buildroot}%{_tmpfilesdir}
-install -m 644 scripts/systemd/tmpfiles.d/ganesha.conf	%{buildroot}%{_tmpfilesdir}
-%endif
 mkdir -p %{buildroot}%{_localstatedir}/log/ganesha
 %else
 mkdir -p %{buildroot}%{_sysconfdir}/init.d
@@ -599,7 +624,6 @@ install -m 644 config_samples/logrotate_fsal_gluster %{buildroot}%{_sysconfdir}/
 %endif
 
 %if %{with gpfs}
-install -m 755 scripts/gpfs-epoch %{buildroot}%{_libexecdir}/ganesha
 install -m 644 config_samples/gpfs.conf	%{buildroot}%{_sysconfdir}/ganesha
 install -m 644 config_samples/gpfs.ganesha.nfsd.conf %{buildroot}%{_sysconfdir}/ganesha
 install -m 644 config_samples/gpfs.ganesha.main.conf %{buildroot}%{_sysconfdir}/ganesha
@@ -618,6 +642,14 @@ install -d %{buildroot}%{_selinux_store_path}/packages
 install -d -p %{buildroot}%{_selinux_store_path}/devel/include/contrib
 install -p -m 644 selinux/ganesha.if %{buildroot}%{_selinux_store_path}/devel/include/contrib
 install -m 0644 selinux/ganesha.pp.bz2 %{buildroot}%{_selinux_store_path}/packages
+%endif
+
+%if ( 0%{?rhel} && 0%{?rhel} < 8 )
+rm -f %{buildroot}/%{python_sitelib}/gpfs*
+rm -f %{buildroot}/%{python_sitelib}/__init__.*
+%else
+rm -f %{buildroot}/%{python3_sitelib}/gpfs*
+rm -f %{buildroot}/%{python3_sitelib}/__init__.*
 %endif
 
 %post
@@ -685,9 +717,6 @@ exit 0
 %{_unitdir}/nfs-ganesha.service
 %{_unitdir}/nfs-ganesha-lock.service
 %{_unitdir}/nfs-ganesha-config.service
-%if 0%{?_tmpfilesdir:1}
-%{_tmpfilesdir}/ganesha.conf
-%endif
 %else
 %{_sysconfdir}/init.d/nfs-ganesha
 %endif
@@ -703,10 +732,16 @@ exit 0
 %if %{with rados_recov}
 %files rados-grace
 %{_bindir}/ganesha-rados-grace
+%{_libdir}/libganesha_rados_recov.so*
 %if %{with man_page}
 %{_mandir}/*/ganesha-rados-grace.8.gz
 %{_mandir}/*/ganesha-rados-cluster-design.8.gz
 %endif
+%endif
+
+%if %{with rados_urls}
+%files rados-urls
+%{_libdir}/libganesha_rados_urls.so*
 %endif
 
 %if %{with 9P}
@@ -836,17 +871,12 @@ exit 0
 
 %if %{with utils}
 %files utils
-%if ( 0%{?suse_version} )
-%{python2_sitelib}/Ganesha/*
-%{python2_sitelib}/ganeshactl-*-info
+%if ( 0%{?rhel} && 0%{?rhel} < 8 )
+%{python_sitelib}/Ganesha/*
+%{python_sitelib}/ganeshactl-*-info
 %else
-%if ( 0%{?fedora} >= 28 || 0%{?rhel} >= 8 )
 %{python3_sitelib}/Ganesha/*
 %{python3_sitelib}/ganeshactl-*-info
-%else
-%{python2_sitelib}/Ganesha/*
-%{python2_sitelib}/ganeshactl-*-info
-%endif
 %endif
 %if %{with gui_utils}
 %{_bindir}/ganesha-admin
@@ -873,6 +903,12 @@ exit 0
 %endif
 
 %changelog
+* Sun Nov 3 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-0.1rc5
+- nfs-ganesha 3.0 RC5
+
+* Mon Oct 28 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-3
+- nfs-ganesha 2.8.2, -utils gpfs.nfs-ganesha -> nfs-ganesha-gpfs
+
 * Tue Oct 8 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-2
 - nfs-ganesha 2.8.2, enable FSAL_MEM
 
