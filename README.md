@@ -12,3 +12,14 @@ Instructions for building the libntirpc and nfs-ganesha packages for the CentOS 
 * [Community Build System](https://wiki.centos.org/HowTos/CommunityBuildSystem)
 * [Storage SIG landing page](https://wiki.centos.org/SpecialInterestGroup/Storage/Gluster)
 
+Build the src.rpm with:
+
+
+    $ rpmbuild -bs \
+               --define "_sourcedir $PWD/SOURCES" --define "_srcrpmdir $PWD" \
+               --define "dist .el7" SPECS/nfs-ganesha.spec
+
+And the packages with
+
+    $ cbs build storage7-nfsganesha-30-el7 nfs-ganesha*.el7.src.rpm
+
