@@ -130,19 +130,17 @@ Requires: openSUSE-release
 %endif
 
 %global dev_version %{lua: s = string.gsub('@GANESHA_EXTRA_VERSION@', '^%-', ''); s2 = string.gsub(s, '%-', '.'); print((s2 ~= nil and s2 ~= '') and s2 or "0.1") }
-%global	dev rc5
-%global dash_dev_version 3.0-rc5
+# %%global	dev rc5
+# %%global dash_dev_version 3.0-rc5
 
 Name:		nfs-ganesha
 Version:	3.0
-Release:	0.2%{?dev:%{dev}}%{?dist}
+Release:	1%{?dev:-%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
-Source0:	https://github.com/%{name}/%{name}/archive/V%{dash_dev_version}/%{name}-%{dash_dev_version}.tar.gz
-Patch1:		0001-src-cmake-modules-FindNTIRPC.cmake.patch
-Patch2:		0002-src-CMakeLists.txt.patch 
+Source0:	https://github.com/%{name}/%{name}/archive/V%{version}/%{name}-%{version}.tar.gz
 
 BuildRequires:	cmake
 BuildRequires:	bison
@@ -521,9 +519,7 @@ Development headers and auxiliary files for developing with %{name}.
 %endif
 
 %prep
-%setup -q -n %{name}-%{dash_dev_version}
-%patch1 -p1
-%patch2 -p1
+%setup -q -n %{name}-%{version}
 
 %build
 cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
@@ -903,6 +899,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Nov 12 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-1
+- nfs-ganesha 3.0 GA
+
+* Tue Nov 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-0.3rc5
+- nfs-ganesha 3.0 RC5, nfs4_recovery.c
+
 * Tue Nov 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-0.2rc5
 - nfs-ganesha 3.0 RC5, w/ fsal_mem
 
