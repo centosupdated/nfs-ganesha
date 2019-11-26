@@ -15,3 +15,15 @@ Instructions for building the libntirpc and nfs-ganesha packages for the CentOS 
 To build from the source tar file in the look-aside cache:
 
 `cbs build [--scratch] storage7-nfsganesha-2.8-el7 ssh://git.centos.org/rpms/libnfs-ganesha#$gitcommit`
+
+Build the src.rpm with:
+
+
+    $ rpmbuild -bs \
+               --define "_sourcedir $PWD/SOURCES" --define "_srcrpmdir $PWD" \
+               --define "dist .el7" SPECS/nfs-ganesha.spec
+
+To build:
+
+`cbs build [--scratch] storage7-nfsganesha-28-el7 nfs-ganesha-2.8.3-1.el7.src.rpm`
+
