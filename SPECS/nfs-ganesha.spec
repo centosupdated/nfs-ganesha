@@ -130,12 +130,13 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	2.8.3
-Release:	2%{?dev:%{dev}}%{?dist}
+Release:	3%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
 Source0:	https://github.com/%{name}/%{name}/archive/V%{version}%{?dev:-%{dev}}/%{name}-%{version}%{?dev:-%{dev}}.tar.gz
+Patch0001:	0001.python.patch
 
 BuildRequires:	cmake
 BuildRequires:	bison
@@ -891,6 +892,9 @@ exit 0
 %endif
 
 %changelog
+* Mon Jan 27 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.3-3
+- nfs-ganesha 2.8.3, PyQt4
+
 * Tue Jan 14 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.3-2
 - nfs-ganesha 2.8.3, dbus-python
 
