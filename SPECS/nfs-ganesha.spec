@@ -135,7 +135,7 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	3.2
-Release:	1%{?dev:-%{dev}}%{?dist}
+Release:	2%{?dev:-%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
@@ -284,13 +284,12 @@ Summary: The NFS-GANESHA util scripts
 Requires:	dbus-python, pygobject2, pyparsing
 BuildRequires:	python-devel
 %else
-Requires:	python3-gobject, python3-pyparsing
-BuildRequires:	python3-devel
-%endif
 %if ( 0%{?suse_version} )
 Requires:	dbus-1-python
 %else
-Requires:	python3-dbus
+Requires:	python3-gobject, python3-pyparsing, python3-dbus
+BuildRequires:	python3-devel
+%endif
 %endif
 
 %if %{with gui_utils}
