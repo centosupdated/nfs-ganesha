@@ -43,7 +43,7 @@ Requires: openSUSE-release
 %bcond_without nullfs
 %global use_fsal_null %{on_off_switch nullfs}
 
-%bcond_without mem
+%bcond_with mem
 %global use_fsal_mem %{on_off_switch mem}
 
 %bcond_without gpfs
@@ -55,18 +55,18 @@ Requires: openSUSE-release
 %bcond_with lustre
 %global use_fsal_lustre %{on_off_switch lustre}
 
-%ifnarch i686 armv7hl
-%bcond_without ceph
-#else
+#%%ifnarch i686 armv7hl
+#%%bcond_without ceph
+#%%else
 %bcond_with ceph
-%endif
+#%%endif
 %global use_fsal_ceph %{on_off_switch ceph}
 
-%ifnarch i686 armv7hl
-%bcond_without rgw
-%else
+#%%ifnarch i686 armv7hl
+#%%bcond_without rgw
+#%%else
 %bcond_with rgw
-%endif
+#%%endif
 %global use_fsal_rgw %{on_off_switch rgw}
 
 %bcond_without gluster
@@ -98,18 +98,18 @@ Requires: openSUSE-release
 %bcond_without man_page
 %global use_man_page %{on_off_switch man_page}
 
-%ifnarch i686 armv7hl
-%bcond_without rados_recov
-%else
+#%%ifnarch i686 armv7hl
+#%%bcond_without rados_recov
+#%%else
 %bcond_with rados_recov
-%endif
+#%%endif
 %global use_rados_recov %{on_off_switch rados_recov}
 
-%ifnarch i686 armv7hl
-%bcond_without rados_urls
-%else
+#%%ifnarch i686 armv7hl
+#%%bcond_without rados_urls
+#%%else
 %bcond_with rados_urls
-%endif
+#%%endif
 %global use_rados_urls %{on_off_switch rados_urls}
 
 %bcond_without rpcbind
@@ -130,13 +130,12 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	2.8.3
-Release:	3%{?dev:%{dev}}%{?dist}
+Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
 Source0:	https://github.com/%{name}/%{name}/archive/V%{version}%{?dev:-%{dev}}/%{name}-%{version}%{?dev:-%{dev}}.tar.gz
-Patch0001:	0001.python.patch
 
 BuildRequires:	cmake
 BuildRequires:	bison
@@ -145,7 +144,7 @@ BuildRequires:	pkgconfig
 BuildRequires:	userspace-rcu-devel
 BuildRequires:	krb5-devel
 %if %{with rados_recov} || %{with rados_urls}
-BuildRequires:	librados-devel >= 0.61
+BuildRequires: librados-devel >= 0.61
 %endif
 %if ( 0%{?suse_version} >= 1330 )
 BuildRequires:  libnsl-devel
@@ -166,11 +165,11 @@ BuildRequires:	libcap-devel
 BuildRequires:	libblkid-devel
 BuildRequires:	libuuid-devel
 %if ( 0%{?with_mspac_support} )
-BuildRequires: libwbclient-devel
+BuildRequires:	libwbclient-devel
 %endif
 BuildRequires:	gcc-c++
 %if ( %{with_system_ntirpc} )
-BuildRequires:	libntirpc-devel >= 1.8.0
+BuildRequires:	libntirpc-devel = 1.8.0
 %else
 Requires: libntirpc = @NTIRPC_VERSION_EMBED@
 %endif
@@ -185,9 +184,10 @@ Requires:	policycoreutils-python
 Requires:	policycoreutils-python-utils
 %endif
 %if %{with sanitize_address}
-BuildRequires: libasan
+BuildRequires:	libasan
 %endif
 Requires:	nfs-utils
+
 %if ( 0%{?with_rpcbind} )
 %if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} >= 6 ) || ( 0%{?suse_version} )
 Requires:	rpcbind
@@ -225,9 +225,9 @@ BuildRequires:	initscripts
 BuildRequires: python-sphinx
 %else
 %if ( 0%{?suse_version} )
-BuildRequires:	python3-Sphinx
+BuildRequires: python3-Sphinx
 %else
-BuildRequires:	python3-sphinx
+BuildRequires: python3-sphinx
 %endif
 %endif
 %endif
@@ -280,19 +280,21 @@ Summary: The NFS-GANESHA util scripts
 Requires:	dbus-python, pygobject2, pyparsing
 BuildRequires:	python-devel
 %else
-%if ( 0%{?suse_version} )
-Requires:	dbus-1-python
-%else
 Requires:	python3-gobject, python3-pyparsing
 BuildRequires:	python3-devel
 %endif
+%if ( 0%{?suse_version} )
+Requires:	dbus-1-python
+%else
+Requires:	python3-dbus
 %endif
+
 %if %{with gui_utils}
 %if ( 0%{?suse_version} )
 BuildRequires:	python-qt5-devel
 %else
 %if ( 0%{?fedora} >= 31 || 0%{?rhel} >= 8 )
-BuildRequires:	PyQt5-devel
+BuildRequires:	python3-qt5-devel
 %else
 BuildRequires:	PyQt4-devel
 %endif
@@ -318,7 +320,6 @@ to the ganesha.nfsd server, it makes it possible to trace using LTTng.
 %if %{with rados_recov}
 %package rados-grace
 Summary: The NFS-GANESHA command for managing the RADOS grace database
-BuildRequires: librados-devel >= 14.0.0
 Requires: nfs-ganesha = %{version}-%{release}
 
 %description rados-grace
@@ -338,7 +339,6 @@ Requires: nfs-ganesha = %{version}-%{release}
 This package contains the libganesha_rados_urls library used for
 handling RADOS URL configurations.
 %endif
-
 
 # Option packages start here. use "rpmbuild --with gpfs" (or equivalent)
 # for activating this part of the spec file
@@ -381,7 +381,7 @@ be used with NFS-Ganesha to support GPFS backend
 %package ceph
 Summary: The NFS-GANESHA CephFS FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
-BuildRequires:	libcephfs2-devel >= 14.0.0
+BuildRequires:	libcephfs2-devel >= 12.2.0
 
 %description ceph
 This package contains a FSAL shared object to
@@ -393,7 +393,7 @@ be used with NFS-Ganesha to support CephFS
 %package rgw
 Summary: The NFS-GANESHA Ceph RGW FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
-BuildRequires:	librgw2-devel >= 14.0.0
+BuildRequires:	librgw2-devel >= 12.2.0
 
 %description rgw
 This package contains a FSAL shared object to
@@ -892,41 +892,60 @@ exit 0
 %endif
 
 %changelog
-* Mon Jan 27 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.3-3
-- nfs-ganesha 2.8.3, PyQt4
-
-* Tue Jan 14 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.3-2
-- nfs-ganesha 2.8.3, dbus-python
-
 * Tue Nov 26 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.3-1
 - nfs-ganesha 2.8.3 GA
 
-* Mon Oct 28 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-3
-- nfs-ganesha 2.8.2, -utils gpfs.nfs-ganesha -> nfs-ganesha-gpfs
+* Wed Sep 25 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-6
+- PyQt4 -> PyQt5
 
-* Tue Oct 8 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-2
-- nfs-ganesha 2.8.2, enable FSAL_MEM
+* Wed Aug 14 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-5
+- nfs-ganesha 2.8.2, remove Requires: nfs-ganesha-gpfs from utils
 
-* Tue Jul 23 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-1
+* Wed Aug 14 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-4
+- nfs-ganesha 2.8.2, #1741023
+
+* Thu Jul 25 2019 Fedora Release Engineering <releng@fedoraproject.org> - 2.8.2-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
+* Tue Jul 23 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-2
 - nfs-ganesha 2.8.2 GA
 
-* Wed Jul 3 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.1-1
+* Tue Jul 2 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.1-1
 - nfs-ganesha 2.8.1 GA
 
-* Mon Jul 1 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-3
-- nfs-ganesha 2.8.0.3
+* Mon Jul 1 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-4
+- nfs-ganesha 2.8.0, 2.8.0.3
 
-* Thu Jun 20 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-2
-- nfs-ganesha 2.8.0.2
+* Sun Jun 16 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-3
+- nfs-ganesha 2.8.0, 2.8.0.2
 
-* Fri Jun 7 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-1
-- nfs-ganesha 2.8.0 GA, 2.8.0.1
+* Tue Jun 11 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-2
+- nfs-ganesha 2.8.0, 2.8.0.1
 
-* Wed Jun 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.4-1
-- nfs-ganesha 2.7.4 GA
+* Fri May 31 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-1
+- nfs-ganesha 2.8.0 GA
 
-* Wed Apr 10 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-1
+* Fri May 31 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-0.2rc1
+- nfs-ganesha 2.8.0 RC1, utils and gui_utils enabled
+
+* Thu May 30 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-0.1rc1
+- nfs-ganesha 2.8.0 RC1, utils and gui_utils disabled until the python
+  byte_compile problems can be resolved
+
+* Fri May 17 2019 Miro Hrončok <mhroncok@redhat.com> - 2.7.3-4
+- Avoid unversioned Python requires
+
+* Thu May 16 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-3
+- nfs-ganesha 2.7.3, enable utils w/ python2 on f30 and up
+
+* Fri May 10 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-2
+- nfs-ganesha 2.7.3, selinux bz#1706462
+
+* Fri Apr 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-1
 - nfs-ganesha 2.7.3 GA
+
+* Mon Mar 11 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.2-2
+- nfs-ganesha 2.7.2 reenable ceph, rgw, rados from bad merge
 
 * Wed Feb 27 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.2-1
 - nfs-ganesha 2.7.2 GA
