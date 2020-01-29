@@ -17,9 +17,9 @@ Build the src.rpm with:
 
     $ rpmbuild -bs \
                --define "_sourcedir $PWD/SOURCES" --define "_srcrpmdir $PWD" \
-               --define "dist .el7" SPECS/nfs-ganesha.spec
+               --define "dist .el8" SPECS/nfs-ganesha.spec
 
 And the packages with
 
-    $ cbs build storage7-nfsganesha-30-el7 nfs-ganesha*.el7.src.rpm
+    $ cbs build storage8-nfsganesha-3-el8 nfs-ganesha*.el8.src.rpm
 
