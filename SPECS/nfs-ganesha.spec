@@ -135,7 +135,7 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	3.2
-Release:	3%{?dev:-%{dev}}%{?dist}
+Release:	4%{?dev:-%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
@@ -708,7 +708,7 @@ exit 0
 %dir %{_rundir}/ganesha
 %dir %{_libexecdir}/ganesha/
 %{_libexecdir}/ganesha/nfs-ganesha-config.sh
-%dir %attr(0775,ganesha,ganesha) %{_localstatedir}/log/ganesha
+%dir %attr(0755,ganesha,ganesha) %{_localstatedir}/log/ganesha
 
 %if %{with_systemd}
 %{_unitdir}/nfs-ganesha.service
@@ -900,6 +900,9 @@ exit 0
 %endif
 
 %changelog
+* Thu Feb 20 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-4
+- nfs-ganesha 3.2, /var/log/ganesha
+
 * Mon Jan 27 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-3
 - nfs-ganesha 3.2, no PyQt5
 
