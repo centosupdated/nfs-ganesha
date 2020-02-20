@@ -699,7 +699,7 @@ exit 0
 %dir %{_rundir}/ganesha
 %dir %{_libexecdir}/ganesha/
 %{_libexecdir}/ganesha/nfs-ganesha-config.sh
-%dir %attr(0775,ganesha,ganesha) %{_localstatedir}/log/ganesha
+%dir %attr(0755,ganesha,ganesha) %{_localstatedir}/log/ganesha
 
 %if %{with_systemd}
 %{_unitdir}/nfs-ganesha.service
@@ -891,6 +891,9 @@ exit 0
 %endif
 
 %changelog
+* Thu Feb 20 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com>
+- NFS-Ganesha 3.2, /var/log/ganesha
+
 * Sun Dec 22 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-1
 - NFS-Ganesha 3.2 GA
 - 3.1 was not built
