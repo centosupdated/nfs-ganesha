@@ -700,7 +700,7 @@ exit 0
 %dir %{_rundir}/ganesha
 %dir %{_libexecdir}/ganesha/
 %{_libexecdir}/ganesha/nfs-ganesha-config.sh
-%dir %attr(0775,ganesha,ganesha) %{_localstatedir}/log/ganesha
+%dir %attr(0755,ganesha,ganesha) %{_localstatedir}/log/ganesha
 
 %if %{with_systemd}
 %{_unitdir}/nfs-ganesha.service
@@ -892,6 +892,9 @@ exit 0
 %endif
 
 %changelog
+* Thu Feb 20 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com>
+- nfs-ganesha 2.8.3 /var/log/ganesha
+
 * Tue Nov 26 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.3-1
 - nfs-ganesha 2.8.3 GA
 
