@@ -522,6 +522,7 @@ Development headers and auxiliary files for developing with %{name}.
 %prep
 %setup -q -n %{name}-%{version}
 %patch0001 -p1
+%patch0002 -p1
 
 %build
 cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
@@ -901,7 +902,7 @@ exit 0
 %endif
 
 %changelog
-* Mon Mar 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-5
+* Mon Mar 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-6
 - nfs-ganesha 3.2, NFSv4-compound-op SEGV
 
 * Thu Feb 20 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-4
