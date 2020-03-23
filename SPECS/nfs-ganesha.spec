@@ -135,13 +135,14 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	3.2
-Release:	4%{?dev:-%{dev}}%{?dist}
+Release:	5%{?dev:-%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
 Source0:	https://github.com/%{name}/%{name}/archive/V%{version}/%{name}-%{version}.tar.gz
 Patch0001:	0001.python.patch
+Patch0002:	0002-Fix-seg-fault-when-NFSv4-compound-op-fails-for-regul.patch
 
 BuildRequires:	cmake
 BuildRequires:	bison
@@ -900,6 +901,9 @@ exit 0
 %endif
 
 %changelog
+* Mon Mar 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-5
+- nfs-ganesha 3.2, NFSv4-compound-op SEGV
+
 * Thu Feb 20 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-4
 - nfs-ganesha 3.2, /var/log/ganesha
 
