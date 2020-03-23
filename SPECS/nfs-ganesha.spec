@@ -135,7 +135,7 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	3.2
-Release:	5%{?dev:-%{dev}}%{?dist}
+Release:	6%{?dev:-%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
