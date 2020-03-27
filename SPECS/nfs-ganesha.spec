@@ -55,18 +55,18 @@ Requires: openSUSE-release
 %bcond_with lustre
 %global use_fsal_lustre %{on_off_switch lustre}
 
-#%%ifnarch i686 armv7hl
-#%%bcond_without ceph
-#%%else
+%ifnarch i686 armv7hl
+%bcond_without ceph
+%else
 %bcond_with ceph
-#%%endif
+%endif
 %global use_fsal_ceph %{on_off_switch ceph}
 
-#%%ifnarch i686 armv7hl
-#%%bcond_with rgw
-#%%else
+%ifnarch i686 armv7hl
 %bcond_with rgw
-#%%endif
+%else
+%bcond_with rgw
+%endif
 %global use_fsal_rgw %{on_off_switch rgw}
 
 %bcond_without gluster
@@ -98,18 +98,18 @@ Requires: openSUSE-release
 %bcond_without man_page
 %global use_man_page %{on_off_switch man_page}
 
-#%%ifnarch i686 armv7hl
-#%%bcond_without rados_recov
-#%%else
+%ifnarch i686 armv7hl
+%bcond_without rados_recov
+%else
 %bcond_with rados_recov
-#%%endif
+%endif
 %global use_rados_recov %{on_off_switch rados_recov}
 
-#%%ifnarch i686 armv7hl
-#%%bcond_without rados_urls
-#%%else
+%ifnarch i686 armv7hl
+%bcond_without rados_urls
+%else
 %bcond_with rados_urls
-#%%endif
+%endif
 %global use_rados_urls %{on_off_switch rados_urls}
 
 %bcond_without rpcbind
@@ -130,7 +130,7 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	3.2
-Release:	2%{?dev:%{dev}}%{?dist}
+Release:	3%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
@@ -893,6 +893,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Mar 27 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-3
+- NFS-Ganesha 3.2, (re)enable ceph, rgw, rados_recov, and rados_urls
+
 * Mon Mar 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-2
 - NFS-Ganesha 3.2, NFSv4-compound-op-fails SEGV
 
