@@ -27,5 +27,5 @@ Build the src.rpm with:
 
 To build:
 
-`cbs build [--scratch] storage8-nfsganesha-28-el8 nfs-ganesha-2.8.3-1.el8.src.rpm`
+$ cbs build [--scratch] storage9-nfsganesha-28-el8 nfs-ganesha-2.8.3-1.el8.src.rpm
 
