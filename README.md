@@ -23,5 +23,5 @@ Build the src.rpm with:
 
 And the packages with
 
-    $ cbs build storage8-nfsganesha-3-el8 nfs-ganesha*.el8.src.rpm
+    $ cbs build [--scratch] storage8-nfsganesha-3-el8 nfs-ganesha*.el8.src.rpm
 
