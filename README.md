@@ -21,5 +21,5 @@ Build the src.rpm with:
 
 And the packages with
 
-    $ cbs build storage7-nfsganesha-30-el7 nfs-ganesha*.el7.src.rpm
+    $ cbs build [--scratch] storage7-nfsganesha-30-el7 nfs-ganesha*.el7.src.rpm
 

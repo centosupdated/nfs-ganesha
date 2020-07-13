@@ -1,18 +1,6 @@
 
 %global _hardened_build 1
 
-%if 0%{?fedora} >= 15 || 0%{?rhel} >= 7
-%global with_nfsidmap 1
-%else
-%global with_nfsidmap 0
-%endif
-
-%if ( 0%{?fedora} >= 18 || 0%{?rhel} >= 7 )
-%global with_systemd 1
-%else
-%global with_systemd 0
-%endif
-
 %if ( 0%{?suse_version} )
 BuildRequires: distribution-release
 %if ( ! 0%{?is_opensuse} )
@@ -22,9 +10,6 @@ Requires: sles-release >= 12
 BuildRequires: openSUSE-release
 Requires: openSUSE-release
 %endif
-
-%global with_systemd 1
-%global with_nfsidmap 1
 %endif
 
 # Conditionally enable some FSALs, disable others.
@@ -57,13 +42,13 @@ Requires: openSUSE-release
 
 %ifnarch i686 armv7hl
 %bcond_without ceph
-#else
+%else
 %bcond_with ceph
 %endif
 %global use_fsal_ceph %{on_off_switch ceph}
 
 %ifnarch i686 armv7hl
-%bcond_with rgw
+%bcond_without rgw
 %else
 %bcond_with rgw
 %endif
@@ -94,10 +79,6 @@ Requires: openSUSE-release
 
 %bcond_without system_ntirpc
 %global use_system_ntirpc %{on_off_switch system_ntirpc}
-
-%if ( %{?use_system_ntirpc} )
-%global system_ntirpc_prefix -DNTIRPC_PREFIX=/usr/include/ntirpc
-%endif
 
 %bcond_without man_page
 %global use_man_page %{on_off_switch man_page}
@@ -131,18 +112,17 @@ Requires: openSUSE-release
 
 %global dev_version %{lua: s = string.gsub('@GANESHA_EXTRA_VERSION@', '^%-', ''); s2 = string.gsub(s, '%-', '.'); print((s2 ~= nil and s2 ~= '') and s2 or "0.1") }
 # %%global	dev rc5
-# %%global dash_dev_version 3.0-rc5
 
 Name:		nfs-ganesha
-Version:	3.2
-Release:	6%{?dev:-%{dev}}%{?dist}
+Version:	3.3
+Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
-Source0:	https://github.com/%{name}/%{name}/archive/V%{version}/%{name}-%{version}.tar.gz
+Source0:	https://github.com/%{name}/%{name}/archive/V%{version}%{?dev:-%{dev}}/%{name}-%{version}%{?dev:-%{dev}}.tar.gz
 Patch0001:	0001.python.patch
-Patch0002:	0002-Fix-seg-fault-when-NFSv4-compound-op-fails-for-regul.patch
+Patch0002:	0002-src-CMakeLists.text.patch
 
 BuildRequires:	cmake
 BuildRequires:	bison
@@ -202,14 +182,10 @@ Requires:	portmap
 %endif
 %endif
 
-%if %{with_nfsidmap}
 %if ( 0%{?suse_version} )
 BuildRequires:	nfsidmap-devel
 %else
 BuildRequires:	libnfsidmap-devel
-%endif
-%else
-BuildRequires:	nfs-utils-lib-devel
 %endif
 
 %if %{with rdma}
@@ -218,14 +194,10 @@ BuildRequires:	libmooshika-devel >= 0.6-0
 %if %{with jemalloc}
 BuildRequires:	jemalloc-devel
 %endif
-%if %{with_systemd}
 BuildRequires: systemd
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
-%else
-BuildRequires:	initscripts
-%endif
 %if %{with man_page}
 %if ( 0%{?rhel} && 0%{?rhel} < 8 )
 BuildRequires: python-sphinx
@@ -286,12 +258,13 @@ Summary: The NFS-GANESHA util scripts
 Requires:	dbus-python, pygobject2, pyparsing
 BuildRequires:	python-devel
 %else
+Requires:	python3-gobject, python3-pyparsing
+BuildRequires:	python3-devel
+%endif
 %if ( 0%{?suse_version} )
 Requires:	dbus-1-python
 %else
-Requires:	python3-gobject, python3-pyparsing, python3-dbus
-BuildRequires:	python3-devel
-%endif
+Requires:	python3-dbus
 %endif
 
 %if %{with gui_utils}
@@ -299,7 +272,7 @@ BuildRequires:	python3-devel
 BuildRequires:	python-qt5-devel
 %else
 %if ( 0%{?fedora} >= 31 || 0%{?rhel} >= 8 )
-BuildRequires:	PyQt5-devel
+BuildRequires:	python3-qt5-devel
 %else
 BuildRequires:	PyQt4-devel
 %endif
@@ -447,7 +420,7 @@ be used with NFS-Ganesha to support PANFS
 %package gluster
 Summary: The NFS-GANESHA GLUSTER FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
-BuildRequires:	glusterfs-api-devel >= 7.0
+BuildRequires:	glusterfs-api-devel >= 6.0
 BuildRequires:	libattr-devel, libacl-devel
 
 %description gluster
@@ -520,7 +493,7 @@ Development headers and auxiliary files for developing with %{name}.
 %endif
 
 %prep
-%setup -q -n %{name}-%{version}
+%setup -q -n %{name}-%{version}%{?dev:-%{dev}}
 %patch0001 -p1
 %patch0002 -p1
 
@@ -552,9 +525,6 @@ cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DRPCBIND=%{use_rpcbind}			\
 	-D_MSPAC_SUPPORT=%{use_mspac_support}		\
 	-DSANITIZE_ADDRESS=%{use_sanitize_address}	\
-%if ( %{?use_system_ntirpc} )
-	%{system_ntirpc_prefix}				\
-%endif
 %if %{with jemalloc}
 	-DALLOCATOR=jemalloc
 %endif
@@ -588,18 +558,21 @@ install -m 644 config_samples/vfs.conf %{buildroot}%{_sysconfdir}/ganesha
 install -m 644 config_samples/rgw.conf %{buildroot}%{_sysconfdir}/ganesha
 %endif
 
-%if %{with_systemd}
 mkdir -p %{buildroot}%{_unitdir}
+%if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} >= 8 )
+mkdir -p %{buildroot}%{_sysconfdir}/systemd/system/nfs-ganesha.d
+%endif
+
 install -m 644 scripts/systemd/nfs-ganesha.service.el7	%{buildroot}%{_unitdir}/nfs-ganesha.service
+%if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} >= 8 )
+install -m 644 scripts/systemd/nfs-ganesha-lock.service.el8    %{buildroot}%{_unitdir}/nfs-ganesha-lock.service
+install -m 644 scripts/systemd/rpc-statd.conf.el8      %{buildroot}%{_sysconfdir}/systemd/system/nfs-ganesha.d/rpc-statd.conf
+%else
 install -m 644 scripts/systemd/nfs-ganesha-lock.service.el7	%{buildroot}%{_unitdir}/nfs-ganesha-lock.service
+%endif
 install -m 644 scripts/systemd/nfs-ganesha-config.service	%{buildroot}%{_unitdir}/nfs-ganesha-config.service
 install -m 644 scripts/systemd/sysconfig/nfs-ganesha	%{buildroot}%{_sysconfdir}/sysconfig/ganesha
 mkdir -p %{buildroot}%{_localstatedir}/log/ganesha
-%else
-mkdir -p %{buildroot}%{_sysconfdir}/init.d
-install -m 755 scripts/init.d/nfs-ganesha.el6		%{buildroot}%{_sysconfdir}/init.d/nfs-ganesha
-install -m 644 scripts/init.d/sysconfig/ganesha		%{buildroot}%{_sysconfdir}/sysconfig/ganesha
-%endif
 
 %if %{with lustre}
 install -m 644 config_samples/lustre.conf %{buildroot}%{_sysconfdir}/ganesha
@@ -628,10 +601,6 @@ install -m 644 config_samples/gpfs.ganesha.nfsd.conf %{buildroot}%{_sysconfdir}/
 install -m 644 config_samples/gpfs.ganesha.main.conf %{buildroot}%{_sysconfdir}/ganesha
 install -m 644 config_samples/gpfs.ganesha.log.conf %{buildroot}%{_sysconfdir}/ganesha
 install -m 644 config_samples/gpfs.ganesha.exports.conf	%{buildroot}%{_sysconfdir}/ganesha
-%if ! %{with_systemd}
-mkdir -p %{buildroot}%{_sysconfdir}/init.d
-install -m 755 scripts/init.d/nfs-ganesha.gpfs		%{buildroot}%{_sysconfdir}/init.d/nfs-ganesha-gpfs
-%endif
 %endif
 
 make DESTDIR=%{buildroot} install
@@ -663,11 +632,9 @@ semanage fcontext -a -t ganesha_var_log_t %{_localstatedir}/log/ganesha/ganesha-
 %endif
 restorecon %{_localstatedir}/log/ganesha
 %endif
-%if %{with_systemd}
 %systemd_post nfs-ganesha.service
 %systemd_post nfs-ganesha-lock.service
 %systemd_post nfs-ganesha-config.service
-%endif
 %endif
 killall -SIGHUP dbus-daemon >/dev/null 2>&1 || :
 
@@ -680,9 +647,7 @@ exit 0
 %if ( 0%{?suse_version} )
 %service_del_preun nfs-ganesha-lock.service
 %else
-%if %{with_systemd}
 %systemd_preun nfs-ganesha-lock.service
-%endif
 %endif
 
 %postun
@@ -690,9 +655,7 @@ exit 0
 %service_del_postun nfs-ganesha-lock.service
 %debug_package
 %else
-%if %{with_systemd}
 %systemd_postun_with_restart nfs-ganesha-lock.service
-%endif
 %endif
 
 %files
@@ -712,12 +675,11 @@ exit 0
 %{_libexecdir}/ganesha/nfs-ganesha-config.sh
 %dir %attr(0755,ganesha,ganesha) %{_localstatedir}/log/ganesha
 
-%if %{with_systemd}
 %{_unitdir}/nfs-ganesha.service
 %{_unitdir}/nfs-ganesha-lock.service
 %{_unitdir}/nfs-ganesha-config.service
-%else
-%{_sysconfdir}/init.d/nfs-ganesha
+%if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} >= 8 )
+%{_sysconfdir}/systemd/system/nfs-ganesha.d/rpc-statd.conf
 %endif
 
 %if %{with man_page}
@@ -793,9 +755,6 @@ exit 0
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.log.conf
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.exports.conf
 %{_libexecdir}/ganesha/gpfs-epoch
-%if ! %{with_systemd}
-%{_sysconfdir}/init.d/nfs-ganesha-gpfs
-%endif
 %if %{with man_page}
 %{_mandir}/*/ganesha-gpfs-config.8.gz
 %endif
@@ -902,60 +861,94 @@ exit 0
 %endif
 
 %changelog
-* Mon Mar 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-6
-- nfs-ganesha 3.2, NFSv4-compound-op SEGV
+* Mon Jun 8 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.3-1
+- NFS-Ganesha 3.3 GA
+
+* Mon Mar 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-5
+- NFS-Ganesha 3.2, NFSv4-compound-op-fails SEGV
 
 * Thu Feb 20 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-4
-- nfs-ganesha 3.2, /var/log/ganesha
+- NFS-Ganesha 3.2, /var/log/ganesha, rhbz#1805493
 
-* Mon Jan 27 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-3
-- nfs-ganesha 3.2, no PyQt5
+* Wed Jan 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 3.2-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
 
-* Tue Jan 14 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-2
-- nfs-ganesha 3.2, python-dbus dependency
+* Thu Jan 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-2
+- NFS-Ganesha 3.2, gcc-10
 
 * Sun Dec 22 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.2-1
-- nfs-ganesha 3.2 GA
+- NFS-Ganesha 3.2 GA
 - 3.1 was not built
 
-* Tue Nov 12 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-1
-- nfs-ganesha 3.0 GA
+* Mon Nov 11 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-1
+- NFS-Ganesha 3.0 GA
 
-* Tue Nov 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-0.3rc5
-- nfs-ganesha 3.0 RC5, nfs4_recovery.c
+* Wed Nov 6 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-0.3rc5
+- nfs-ganesha 3.0 RC5, rebuild w/ libntirpc-3.0 GA
 
 * Tue Nov 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-0.2rc5
-- nfs-ganesha 3.0 RC5, w/ fsal_mem
+- nfs-ganesha 3.0 RC5, enable fsal_mem (again)
 
 * Sun Nov 3 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.0-0.1rc5
 - nfs-ganesha 3.0 RC5
 
-* Mon Oct 28 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-3
-- nfs-ganesha 2.8.2, -utils gpfs.nfs-ganesha -> nfs-ganesha-gpfs
+* Wed Sep 25 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-4
+- PyQt4 -> PyQt5
 
-* Tue Oct 8 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-2
-- nfs-ganesha 2.8.2, enable FSAL_MEM
+* Mon Aug 19 2019 Miro Hrončok <mhroncok@redhat.com> - 2.8.2-3
+- Rebuilt for Python 3.8
 
-* Tue Jul 23 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-1
+* Mon Aug 19 2019 Miro Hrončok <mhroncok@redhat.com> - 2.8.2-2
+- Rebuilt for Python 3.8
+
+* Wed Aug 14 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-1
+- nfs-ganesha 2.8.2 (f32/rawhide)
+
+* Wed Aug 14 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-4
+- nfs-ganesha 2.8.2, #1741023
+
+* Thu Jul 25 2019 Fedora Release Engineering <releng@fedoraproject.org> - 2.8.2-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
+* Tue Jul 23 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.2-2
 - nfs-ganesha 2.8.2 GA
 
-* Wed Jul 3 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.1-1
+* Tue Jul 2 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.1-1
 - nfs-ganesha 2.8.1 GA
 
-* Mon Jul 1 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-3
-- nfs-ganesha 2.8.0.3
+* Mon Jul 1 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-4
+- nfs-ganesha 2.8.0, 2.8.0.3
 
-* Thu Jun 20 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-2
-- nfs-ganesha 2.8.0.2
+* Sun Jun 16 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-3
+- nfs-ganesha 2.8.0, 2.8.0.2
 
-* Fri Jun 7 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-1
-- nfs-ganesha 2.8.0 GA, 2.8.0.1
+* Tue Jun 11 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-2
+- nfs-ganesha 2.8.0, 2.8.0.1
 
-* Wed Jun 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.4-1
-- nfs-ganesha 2.7.4 GA
+* Fri May 31 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-1
+- nfs-ganesha 2.8.0 GA
 
-* Wed Apr 10 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-1
+* Fri May 31 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-0.2rc1
+- nfs-ganesha 2.8.0 RC1, utils and gui_utils enabled
+
+* Thu May 30 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.8.0-0.1rc1
+- nfs-ganesha 2.8.0 RC1, utils and gui_utils disabled until the python
+  byte_compile problems can be resolved
+
+* Fri May 17 2019 Miro Hrončok <mhroncok@redhat.com> - 2.7.3-4
+- Avoid unversioned Python requires
+
+* Thu May 16 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-3
+- nfs-ganesha 2.7.3, enable utils w/ python2 on f30 and up
+
+* Fri May 10 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-2
+- nfs-ganesha 2.7.3, selinux bz#1706462
+
+* Fri Apr 5 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.3-1
 - nfs-ganesha 2.7.3 GA
+
+* Mon Mar 11 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.2-2
+- nfs-ganesha 2.7.2 reenable ceph, rgw, rados from bad merge
 
 * Wed Feb 27 2019 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 2.7.2-1
 - nfs-ganesha 2.7.2 GA
