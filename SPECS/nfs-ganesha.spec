@@ -114,16 +114,16 @@ Requires: openSUSE-release
 # %%global	dev rc5
 
 Name:		nfs-ganesha
-Version:	3.3
-Release:	3%{?dev:%{dev}}%{?dist}
+Version:	3.4
+Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
 Source0:	https://github.com/%{name}/%{name}/archive/V%{version}%{?dev:-%{dev}}/%{name}-%{version}%{?dev:-%{dev}}.tar.gz
-Patch0003:	0003-selinux-ganesha.te.patch
 
 BuildRequires:	cmake
+BuildRequires:	make
 BuildRequires:	bison
 BuildRequires:	flex
 BuildRequires:	pkgconfig
@@ -155,7 +155,7 @@ BuildRequires: libwbclient-devel
 %endif
 BuildRequires:	gcc-c++
 %if ( %{with_system_ntirpc} )
-BuildRequires:	libntirpc-devel >= 3.2
+BuildRequires:	libntirpc-devel >= 3.4
 %else
 Requires: libntirpc = @NTIRPC_VERSION_EMBED@
 %endif
@@ -209,7 +209,8 @@ BuildRequires: python3-sphinx
 %endif
 %endif
 Requires(post): psmisc
-Requires(pre): shadow-utils
+Requires(pre): /usr/sbin/useradd
+Requires(pre): /usr/sbin/groupadd
 
 %if ( 0%{?fedora} >= 30 || 0%{?rhel} >= 8 )
 Requires: nfs-ganesha-selinux = %{version}-%{release}
@@ -259,11 +260,12 @@ BuildRequires:	python-devel
 %else
 Requires:	python3-gobject, python3-pyparsing
 BuildRequires:	python3-devel
-%endif
+BuildRequires:	python3-setuptools
 %if ( 0%{?suse_version} )
 Requires:	dbus-1-python
 %else
 Requires:	python3-dbus
+%endif
 %endif
 
 %if %{with gui_utils}
@@ -493,7 +495,6 @@ Development headers and auxiliary files for developing with %{name}.
 
 %prep
 %setup -q -n %{name}-%{version}%{?dev:-%{dev}}
-%patch0003 -p1
 
 %build
 cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
@@ -664,8 +665,6 @@ exit 0
 %config(noreplace) %{_sysconfdir}/logrotate.d/ganesha
 %dir %{_sysconfdir}/ganesha/
 %config(noreplace) %{_sysconfdir}/ganesha/ganesha.conf
-%dir %{_defaultdocdir}/ganesha/
-%{_defaultdocdir}/ganesha/*
 %doc src/ChangeLog
 %dir %{_rundir}/ganesha
 %dir %{_libexecdir}/ganesha/
@@ -858,6 +857,9 @@ exit 0
 %endif
 
 %changelog
+* Wed Dec 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.4-1
+- NFS-Ganesha 3.4 GA
+
 * Mon Jul 13 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.3-2
 - NFS-Ganesha 3.3, rpcstatd.conf.el8
 
