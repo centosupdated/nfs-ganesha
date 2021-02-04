@@ -114,7 +114,7 @@ Requires: openSUSE-release
 # %%global	dev rc5
 
 Name:		nfs-ganesha
-Version:	3.4
+Version:	3.5
 Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
@@ -862,6 +862,12 @@ exit 0
 %endif
 
 %changelog
+* Thu Feb 4 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.5-1
+- NFS-Ganesha 3.5 GA
+
+* Wed Jan 6 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.4-1
+- NFS-Ganesha 3.4 GA
+
 * Mon Jun 8 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.3-1
 - NFS-Ganesha 3.3 GA
 
