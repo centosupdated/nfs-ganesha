@@ -497,7 +497,7 @@ Development headers and auxiliary files for developing with %{name}.
 %setup -q -n %{name}-%{version}%{?dev:-%{dev}}
 
 %build
-cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
+cd src && %{cmake} . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DBUILD_CONFIG=rpmbuild				\
 	-DUSE_FSAL_NULL=%{use_fsal_null}		\
 	-DUSE_FSAL_MEM=%{use_fsal_mem}			\
@@ -524,11 +524,14 @@ cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DRPCBIND=%{use_rpcbind}			\
 	-D_MSPAC_SUPPORT=%{use_mspac_support}		\
 	-DSANITIZE_ADDRESS=%{use_sanitize_address}	\
+	-DCMAKE_COLOR_MAKEFILE:BOOL=OFF			\
 %if %{with jemalloc}
 	-DALLOCATOR=jemalloc
 %endif
 
-make VERBOSE=1 %{?_smp_mflags} || make %{?_smp_mflags} || make
+export VERBOSE=1
+export GCC_COLORS=
+%cmake_build
 
 %if ( 0%{?fedora} >= 30 || 0%{?rhel} >= 8 )
 make -C selinux -f /usr/share/selinux/devel/Makefile ganesha.pp
@@ -601,7 +604,7 @@ install -m 644 config_samples/gpfs.ganesha.log.conf %{buildroot}%{_sysconfdir}/g
 install -m 644 config_samples/gpfs.ganesha.exports.conf	%{buildroot}%{_sysconfdir}/ganesha
 %endif
 
-make DESTDIR=%{buildroot} install
+%cmake_install
 
 %if ( 0%{?fedora} >= 30 || 0%{?rhel} >= 8 )
 install -d %{buildroot}%{_selinux_store_path}/packages
