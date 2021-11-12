@@ -887,6 +887,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 12 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.1rc3
+- NFS-Ganesha 4.0 RC3
+
 * Fri Jul 2 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.5-3
 - rebuild with lookaside
 
