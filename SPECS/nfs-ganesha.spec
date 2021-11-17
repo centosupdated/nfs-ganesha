@@ -71,10 +71,10 @@ Requires: openSUSE-release
 %bcond_with lttng
 %global use_lttng %{on_off_switch lttng}
 
-%bcond_with utils
+%bcond_without utils
 %global use_utils %{on_off_switch utils}
 
-%bcond_with gui_utils
+%bcond_without gui_utils
 %global use_gui_utils %{on_off_switch gui_utils}
 
 %bcond_without system_ntirpc
@@ -115,12 +115,13 @@ Requires: openSUSE-release
 
 Name:		nfs-ganesha
 Version:	4.0
-Release:	0.2%{?dev:%{dev}}%{?dist}
+Release:	0.3%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
 Source0:	https://github.com/%{name}/%{name}/archive/V%{version}%{?dev:-%{dev}}/%{name}-%{version}%{?dev:%{dev}}.tar.gz
+Patch0002:	0002-CMakeLists.txt.patch
 
 BuildRequires:	cmake
 BuildRequires:	make
@@ -506,6 +507,7 @@ Development headers and auxiliary files for developing with %{name}.
 
 %prep
 %setup -q -n %{name}-4%{?dev:-%{dev}}
+%patch0002 -p1
 
 %build
 export VERBOSE=1
@@ -880,6 +882,9 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 17 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.3rc4
+- NFS-Ganesha 4.0 RC4, w/ utils and gui_utils (python)
+
 * Wed Nov 17 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.2rc4
 - NFS-Ganesha 4.0 RC4
 
