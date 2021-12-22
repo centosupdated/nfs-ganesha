@@ -5,6 +5,7 @@ Branch names follow convention like `c<VERSION>-sig-storage-nfs-ganesha-<GANESHA
 
 * c7-sig-storage-nfs-ganesha-28: CentOS-7, nfs-ganesha-28
 * c7-sig-storage-nfs-ganesha-30: CentOS-7, nfs-ganesha-30
+* c7-sig-storage-nfs-ganesha-4: CentOS-7, nfs-ganesha-4
 * ...
 
 Instructions for building the libntirpc and nfs-ganesha packages for the CentOS Storage SIG can be found in the following places:
@@ -21,5 +22,5 @@ Build the src.rpm with:
 
 And the packages with
 
-    $ cbs build [--scratch] storage7-nfsganesha-30-el7 nfs-ganesha*.el7.src.rpm
+    $ cbs build [--scratch] storage7-nfsganesha-4-el7 nfs-ganesha*.el7.src.rpm
 

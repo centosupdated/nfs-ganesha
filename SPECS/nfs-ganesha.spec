@@ -57,8 +57,11 @@ Requires: openSUSE-release
 %bcond_without gluster
 %global use_fsal_gluster %{on_off_switch gluster}
 
-%bcond_with panfs
-%global use_fsal_panfs %{on_off_switch panfs}
+%bcond_with kvsfs
+%global use_fsal_kvsfs %{on_off_switch kvsfs}
+
+%bcond_with proxy_v3
+%global use_proxy_v3 %{on_off_switch proxy_v3}
 
 %bcond_with rdma
 %global use_rdma %{on_off_switch rdma}
@@ -111,18 +114,19 @@ Requires: openSUSE-release
 %endif
 
 %global dev_version %{lua: s = string.gsub('@GANESHA_EXTRA_VERSION@', '^%-', ''); s2 = string.gsub(s, '%-', '.'); print((s2 ~= nil and s2 ~= '') and s2 or "0.1") }
-# %%global	dev rc5
+#%%global	dev rc3
 
 Name:		nfs-ganesha
-Version:	3.5
-Release:	2%{?dev:%{dev}}%{?dist}
+Version:	4.0
+Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
-Source0:	https://github.com/%{name}/%{name}/archive/V%{version}%{?dev:-%{dev}}/%{name}-%{version}%{?dev:-%{dev}}.tar.gz
+Source0:	https://github.com/%{name}/%{name}/archive/V%{version}%{?dev:-%{dev}}/%{name}-%{version}%{?dev:%{dev}}.tar.gz
 Patch0001:	0001.python.patch
-Patch0002:	0002-src-CMakeLists.text.patch
+Patch0002:	0002-src-CMakeLists.txt.patch
+
 
 BuildRequires:	cmake
 BuildRequires:	make
@@ -135,10 +139,10 @@ BuildRequires:	krb5-devel
 BuildRequires: librados-devel >= 0.61
 %endif
 %if ( 0%{?suse_version} >= 1330 )
-BuildRequires:  libnsl-devel
+BuildRequires:	libnsl-devel
 %else
 %if ( 0%{?fedora} >= 28 || 0%{?rhel} >= 8 )
-BuildRequires:  libnsl2-devel
+BuildRequires:	libnsl2-devel
 %endif
 %endif
 %if ( 0%{?suse_version} )
@@ -157,7 +161,7 @@ BuildRequires: libwbclient-devel
 %endif
 BuildRequires:	gcc-c++
 %if ( %{with_system_ntirpc} )
-BuildRequires:	libntirpc-devel >= 3.4
+BuildRequires:	libntirpc-devel >= 4.0
 %else
 Requires: libntirpc = @NTIRPC_VERSION_EMBED@
 %endif
@@ -211,7 +215,8 @@ BuildRequires: python3-sphinx
 %endif
 %endif
 Requires(post): psmisc
-Requires(pre): shadow-utils
+Requires(pre): /usr/sbin/useradd
+Requires(pre): /usr/sbin/groupadd
 
 %if ( 0%{?fedora} >= 30 || 0%{?rhel} >= 8 )
 Requires: nfs-ganesha-selinux = %{version}-%{release}
@@ -243,14 +248,25 @@ Requires: nfs-ganesha = %{version}-%{release}
 This package contains a FSAL shared object to
 be used with NFS-Ganesha to support VFS based filesystems
 
-%package proxy
-Summary: The NFS-GANESHA PROXY FSAL
+%package proxy-v4
+Summary: The NFS-GANESHA PROXY_V4 FSAL
 BuildRequires: libattr-devel
 Requires: nfs-ganesha = %{version}-%{release}
 
-%description proxy
+%description proxy-v4
 This package contains a FSAL shared object to
-be used with NFS-Ganesha to support PROXY based filesystems
+be used with NFS-Ganesha to support PROXY_V4 based filesystems
+
+%if %{with proxy_v3}
+%package proxy-v3
+Summary: The NFS-GANESHA PROXY_V3 FSAL
+BuildRequires: libattr-devel
+Requires: nfs-ganesha = %{version}-%{release}
+
+%description proxy-v3
+This package contains a FSAL shared object to
+be used with NFS-Ganesha to support PROXY_V3 based filesystems
+%endif
 
 %if %{with utils}
 %package utils
@@ -362,7 +378,6 @@ be used with NFS-Ganesha to support GPFS backend
 Summary: The NFS-GANESHA CephFS FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
 BuildRequires:	libcephfs2-devel >= 12.2.0
-BuildRequires:	libacl-devel
 
 %description ceph
 This package contains a FSAL shared object to
@@ -407,15 +422,17 @@ This package contains a FSAL shared object to
 be used with NFS-Ganesha to support LUSTRE based filesystems
 %endif
 
-# PANFS
-%if %{with panfs}
-%package panfs
-Summary: The NFS-GANESHA PANFS FSAL
+# KVSFS
+%if %{with kvsfs}
+%package kvsfs
+Summary: The NFS-GANESHA KVSFS FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
+Requires:	libkvsns >= 1.2.0
+BuildRequires:	libkvsns-devel >= 1.2.0
 
-%description panfs
+%description kvsfs
 This package contains a FSAL shared object to
-be used with NFS-Ganesha to support PANFS
+be used with NFS-Ganesha to support KVSFS/libkvsns
 %endif
 
 # GLUSTER
@@ -435,9 +452,9 @@ be used with NFS-Ganesha to support Gluster
 %if ( 0%{?fedora} >= 29 || 0%{?rhel} >= 8 )
 %package selinux
 Summary: The NFS-GANESHA SELINUX targeted policy
-BuildArch:     noarch
-Requires:      nfs-ganesha = %{version}-%{release}
-BuildRequires:        selinux-policy-devel
+BuildArch:	noarch
+Requires:	nfs-ganesha = %{version}-%{release}
+BuildRequires:	selinux-policy-devel
 %{?selinux_requires}
 
 %description selinux
@@ -496,12 +513,13 @@ Development headers and auxiliary files for developing with %{name}.
 %endif
 
 %prep
-%setup -q -n %{name}-%{version}%{?dev:-%{dev}}
+%setup -q
 %patch0001 -p1
 %patch0002 -p1
 
 %build
-cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
+export VERBOSE=1
+cd src && %{cmake} . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DBUILD_CONFIG=rpmbuild				\
 	-DUSE_FSAL_NULL=%{use_fsal_null}		\
 	-DUSE_FSAL_MEM=%{use_fsal_mem}			\
@@ -510,7 +528,7 @@ cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DUSE_FSAL_CEPH=%{use_fsal_ceph}		\
 	-DUSE_FSAL_RGW=%{use_fsal_rgw}			\
 	-DUSE_FSAL_GPFS=%{use_fsal_gpfs}		\
-	-DUSE_FSAL_PANFS=%{use_fsal_panfs}		\
+	-DUSE_FSAL_KVSFS=%{use_fsal_kvsfs}		\
 	-DUSE_FSAL_GLUSTER=%{use_fsal_gluster}		\
 	-DUSE_SYSTEM_NTIRPC=%{use_system_ntirpc}	\
 	-DUSE_9P_RDMA=%{use_rdma}			\
@@ -520,7 +538,8 @@ cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DUSE_RADOS_RECOV=%{use_rados_recov}		\
 	-DRADOS_URLS=%{use_rados_urls}			\
 	-DUSE_FSAL_VFS=ON				\
-	-DUSE_FSAL_PROXY=ON				\
+	-DUSE_FSAL_PROXY_V4=ON				\
+	-DUSE_FSAL_PROXY_V3=%{use_proxy_v3}		\
 	-DUSE_DBUS=ON					\
 	-DUSE_9P=%{use_9P}				\
 	-DDISTNAME_HAS_GIT_DATA=OFF			\
@@ -528,10 +547,12 @@ cd src && %cmake . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DRPCBIND=%{use_rpcbind}			\
 	-D_MSPAC_SUPPORT=%{use_mspac_support}		\
 	-DSANITIZE_ADDRESS=%{use_sanitize_address}	\
+	-DCMAKE_COLOR_MAKEFILE:BOOL=OFF			\
 %if %{with jemalloc}
 	-DALLOCATOR=jemalloc
 %endif
 
+export GCC_COLORS=
 make VERBOSE=1 %{?_smp_mflags} || make %{?_smp_mflags} || make
 
 %if ( 0%{?fedora} >= 30 || 0%{?rhel} >= 8 )
@@ -563,13 +584,12 @@ install -m 644 config_samples/rgw.conf %{buildroot}%{_sysconfdir}/ganesha
 
 mkdir -p %{buildroot}%{_unitdir}
 %if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} >= 8 )
-mkdir -p %{buildroot}%{_sysconfdir}/systemd/system/nfs-ganesha.d
+mkdir -p %{buildroot}%{_sysconfdir}/systemd/system/nfs-ganesha-lock.service.d
 %endif
-
 install -m 644 scripts/systemd/nfs-ganesha.service.el7	%{buildroot}%{_unitdir}/nfs-ganesha.service
 %if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} >= 8 )
 install -m 644 scripts/systemd/nfs-ganesha-lock.service.el8    %{buildroot}%{_unitdir}/nfs-ganesha-lock.service
-install -m 644 scripts/systemd/rpc-statd.conf.el8      %{buildroot}%{_sysconfdir}/systemd/system/nfs-ganesha.d/rpc-statd.conf
+install -m 644 scripts/systemd/rpc-statd.conf.el8      %{buildroot}%{_sysconfdir}/systemd/system/nfs-ganesha-lock.service.d/rpc-statd.conf
 %else
 install -m 644 scripts/systemd/nfs-ganesha-lock.service.el7	%{buildroot}%{_unitdir}/nfs-ganesha-lock.service
 %endif
@@ -680,7 +700,7 @@ exit 0
 %{_unitdir}/nfs-ganesha-lock.service
 %{_unitdir}/nfs-ganesha-config.service
 %if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} >= 8 )
-%{_sysconfdir}/systemd/system/nfs-ganesha.d/rpc-statd.conf
+%{_sysconfdir}/systemd/system/nfs-ganesha-lock.service.d/rpc-statd.conf
 %endif
 
 %if %{with man_page}
@@ -721,10 +741,18 @@ exit 0
 %{_mandir}/*/ganesha-vfs-config.8.gz
 %endif
 
-%files proxy
-%{_libdir}/ganesha/libfsalproxy*
+%files proxy-v4
+%{_libdir}/ganesha/libfsalproxy_v4*
 %if %{with man_page}
-%{_mandir}/*/ganesha-proxy-config.8.gz
+%{_mandir}/*/ganesha-proxy-v4-config.8.gz
+%endif
+
+%if %{with proxy_v3}
+%files proxy-v3
+%{_libdir}/ganesha/libfsalproxy_v3*
+%if %{with man_page}
+%{_mandir}/*/ganesha-proxy-v3-config.8.gz
+%endif
 %endif
 
 # Optional packages
@@ -755,7 +783,9 @@ exit 0
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.main.conf
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.log.conf
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.exports.conf
+%if %{with utils}
 %{_libexecdir}/ganesha/gpfs-epoch
+%endif
 %if %{with man_page}
 %{_mandir}/*/ganesha-gpfs-config.8.gz
 %endif
@@ -807,7 +837,7 @@ exit 0
 %if ! %{with system_ntirpc}
 %files -n libntirpc
 %{_libdir}/libntirpc.so.@NTIRPC_VERSION_EMBED@
-%{_libdir}/libntirpc.so.1.6
+%{_libdir}/libntirpc.so.4.0
 %{_libdir}/libntirpc.so
 %{!?_licensedir:%global license %%doc}
 %license libntirpc/COPYING
@@ -818,9 +848,9 @@ exit 0
 %{_includedir}/ntirpc/*
 %endif
 
-%if %{with panfs}
-%files panfs
-%{_libdir}/ganesha/libfsalpanfs*
+%if %{with kvsfs}
+%files kvsfs
+%{_libdir}/ganesha/libfsalkvsfs*
 %endif
 
 %if %{with lttng}
@@ -862,14 +892,29 @@ exit 0
 %endif
 
 %changelog
+* Wed Dec 22 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-1
+- NFS-Ganesha 4.0 GA
+
+* Wed Nov 17 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.2rc4
+- NFS-Ganesha 4.0 RC4
+
+* Fri Nov 12 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.1rc3
+- NFS-Ganesha 4.0 RC3
+
+* Fri Jul 2 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.5-3
+- rebuild with lookaside
+
 * Mon Jun 21 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.5-2
-- rebuild w/ ntirpc-3.5
+- rebuilt for ntirpc-3.5
 
 * Thu Feb 4 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.5-1
 - NFS-Ganesha 3.5 GA
 
-* Wed Jan 6 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.4-1
+* Wed Dec 23 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.4-1
 - NFS-Ganesha 3.4 GA
+
+* Mon Jul 13 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.3-2
+- NFS-Ganesha 3.3, rpcstatd.conf.el8
 
 * Mon Jun 8 2020 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 3.3-1
 - NFS-Ganesha 3.3 GA
