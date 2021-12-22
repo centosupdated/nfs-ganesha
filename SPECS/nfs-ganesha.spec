@@ -114,11 +114,11 @@ Requires: openSUSE-release
 %endif
 
 %global dev_version %{lua: s = string.gsub('@GANESHA_EXTRA_VERSION@', '^%-', ''); s2 = string.gsub(s, '%-', '.'); print((s2 ~= nil and s2 ~= '') and s2 or "0.1") }
-%global	dev rc3
+#%%global	dev rc3
 
 Name:		nfs-ganesha
 Version:	4.0
-Release:	0.2%{?dev:%{dev}}%{?dist}
+Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
 Url:		https://github.com/nfs-ganesha/nfs-ganesha/wiki
@@ -511,7 +511,7 @@ Development headers and auxiliary files for developing with %{name}.
 %endif
 
 %prep
-%setup -q -n %{name}-4%{?dev:-%{dev}}
+%setup -q
 %patch0002 -p1
 
 %build
@@ -889,6 +889,9 @@ exit 0
 %endif
 
 %changelog
+* Wed Dec 22 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-1
+- NFS-Ganesha 4.0 GA
+
 * Wed Nov 17 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.2rc4
 - NFS-Ganesha 4.0 RC4
 
