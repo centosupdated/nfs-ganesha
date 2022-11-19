@@ -60,9 +60,6 @@ Requires: openSUSE-release
 %bcond_with kvsfs
 %global use_fsal_kvsfs %{on_off_switch kvsfs}
 
-%bcond_with proxy_v3
-%global use_proxy_v3 %{on_off_switch proxy_v3}
-
 %bcond_with rdma
 %global use_rdma %{on_off_switch rdma}
 
@@ -114,10 +111,10 @@ Requires: openSUSE-release
 %endif
 
 %global dev_version %{lua: s = string.gsub('@GANESHA_EXTRA_VERSION@', '^%-', ''); s2 = string.gsub(s, '%-', '.'); print((s2 ~= nil and s2 ~= '') and s2 or "0.1") }
-#%%global	dev rc3
+#%%global	dev rc4
 
 Name:		nfs-ganesha
-Version:	4.0
+Version:	4.1
 Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
@@ -159,7 +156,7 @@ BuildRequires: libwbclient-devel
 %endif
 BuildRequires:	gcc-c++
 %if ( %{with_system_ntirpc} )
-BuildRequires:	libntirpc-devel >= 4.0
+BuildRequires:	libntirpc-devel >= 4.1
 %else
 Requires: libntirpc = @NTIRPC_VERSION_EMBED@
 %endif
@@ -255,7 +252,6 @@ Requires: nfs-ganesha = %{version}-%{release}
 This package contains a FSAL shared object to
 be used with NFS-Ganesha to support PROXY_V4 based filesystems
 
-%if %{with proxy_v3}
 %package proxy-v3
 Summary: The NFS-GANESHA PROXY_V3 FSAL
 BuildRequires: libattr-devel
@@ -264,7 +260,6 @@ Requires: nfs-ganesha = %{version}-%{release}
 %description proxy-v3
 This package contains a FSAL shared object to
 be used with NFS-Ganesha to support PROXY_V3 based filesystems
-%endif
 
 %if %{with utils}
 %package utils
@@ -536,7 +531,7 @@ cd src && %{cmake} . -DCMAKE_BUILD_TYPE=RelWithDebInfo	\
 	-DRADOS_URLS=%{use_rados_urls}			\
 	-DUSE_FSAL_VFS=ON				\
 	-DUSE_FSAL_PROXY_V4=ON				\
-	-DUSE_FSAL_PROXY_V3=OFF				\
+	-DUSE_FSAL_PROXY_V3=ON				\
 	-DUSE_DBUS=ON					\
 	-DUSE_9P=%{use_9P}				\
 	-DDISTNAME_HAS_GIT_DATA=OFF			\
@@ -687,7 +682,6 @@ exit 0
 %config(noreplace) %{_sysconfdir}/logrotate.d/ganesha
 %dir %{_sysconfdir}/ganesha/
 %config(noreplace) %{_sysconfdir}/ganesha/ganesha.conf
-%doc src/ChangeLog
 %dir %{_rundir}/ganesha
 %dir %{_libexecdir}/ganesha/
 %{_libexecdir}/ganesha/nfs-ganesha-config.sh
@@ -744,12 +738,10 @@ exit 0
 %{_mandir}/*/ganesha-proxy-v4-config.8.gz
 %endif
 
-%if %{with proxy_v3}
 %files proxy-v3
 %{_libdir}/ganesha/libfsalproxy_v3*
 %if %{with man_page}
 %{_mandir}/*/ganesha-proxy-v3-config.8.gz
-%endif
 %endif
 
 # Optional packages
@@ -780,9 +772,6 @@ exit 0
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.main.conf
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.log.conf
 %config(noreplace) %{_sysconfdir}/ganesha/gpfs.ganesha.exports.conf
-%if %{with utils}
-%{_libexecdir}/ganesha/gpfs-epoch
-%endif
 %if %{with man_page}
 %{_mandir}/*/ganesha-gpfs-config.8.gz
 %endif
@@ -892,6 +881,16 @@ exit 0
 * Wed Dec 22 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-1
 - NFS-Ganesha 4.0 GA
 
+* Fri Nov 18 2022 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.1-1
+- NFS-Ganesha 4.1 GA
+
+* Wed Dec 22 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-1
+- NFS-Ganesha 4.0 GA
+
+* Wed Nov 17 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.3rc4
+- NFS-Ganesha 4.0 RC4, w/ utils and gui_utils (python)
+
+>>>>>>> origin/c9s-sig-storage-nfs-ganesha-4
 * Wed Nov 17 2021 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.0-0.2rc4
 - NFS-Ganesha 4.0 RC4
 
