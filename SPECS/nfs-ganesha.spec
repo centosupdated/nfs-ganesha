@@ -117,7 +117,7 @@ Requires: openSUSE-release
 #%%global	dev rc4
 
 Name:		nfs-ganesha
-Version:	4.2
+Version:	4.3
 Release:	1%{?dev:%{dev}}%{?dist}
 Summary:	NFS-Ganesha is a NFS Server running in user space
 License:	LGPLv3+
@@ -160,7 +160,7 @@ BuildRequires: libwbclient-devel
 %endif
 BuildRequires:	gcc-c++
 %if ( %{with_system_ntirpc} )
-BuildRequires:	libntirpc-devel >= 4.2
+BuildRequires:	libntirpc-devel >= 4.3
 %else
 Requires: libntirpc = @NTIRPC_VERSION_EMBED@
 %endif
@@ -887,6 +887,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Jan 20 2023 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.3-1
+- NFS-Ganesha 4.3 GA
+
 * Wed Nov 30 2022 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.2-1
 - NFS-Ganesha 4.2 GA
 
