@@ -878,6 +878,9 @@ exit 0
 %endif
 
 %changelog
+* Mon Feb 20 2023 Kaleb S. KEITHLEY <kkeithle at redhat.com>
+- glusterfa-api-devel -> libgfapi-devel
+
 * Fri Jan 20 2023 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.3-1
 - NFS-Ganesha 4.3 GA
 
