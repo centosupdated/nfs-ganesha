@@ -439,7 +439,7 @@ be used with NFS-Ganesha to support KVSFS/libkvsns
 %package gluster
 Summary: The NFS-GANESHA GLUSTER FSAL
 Requires:	nfs-ganesha = %{version}-%{release}
-BuildRequires:	glusterfs-api-devel >= 6.0
+BuildRequires:	libgfapi-devel >= 6.0
 BuildRequires:	libattr-devel, libacl-devel
 
 %description gluster
@@ -887,6 +887,9 @@ exit 0
 %endif
 
 %changelog
+* Mon Feb 20 2023 Kaleb S. KEITHLEY <kkeithle at redhat.com>
+- glusterfs-api-devel -> libgfapi-devel
+
 * Fri Jan 20 2023 Kaleb S. KEITHLEY <kkeithle at redhat.com> - 4.3-1
 - NFS-Ganesha 4.3 GA
 
